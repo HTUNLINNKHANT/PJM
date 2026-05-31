@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 
@@ -29,7 +29,7 @@ export class CommentsService {
     const comment = await this.prisma.taskComment.findUnique({ where: { id } });
     if (!comment) throw new NotFoundException('Comment not found');
     if (comment.authorId !== authorId) {
-      throw new NotFoundException('You can only edit your own comments');
+      throw new ForbiddenException('You can only edit your own comments');
     }
     return this.prisma.taskComment.update({
       where: { id },
@@ -44,7 +44,7 @@ export class CommentsService {
     const comment = await this.prisma.taskComment.findUnique({ where: { id } });
     if (!comment) throw new NotFoundException('Comment not found');
     if (comment.authorId !== authorId) {
-      throw new NotFoundException('You can only delete your own comments');
+      throw new ForbiddenException('You can only delete your own comments');
     }
     return this.prisma.taskComment.delete({ where: { id } });
   }
